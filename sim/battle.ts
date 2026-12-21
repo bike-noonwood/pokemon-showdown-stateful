@@ -26,6 +26,7 @@ import { BattleActions } from './battle-actions';
 import { Utils } from '../lib/utils';
 import { type IdentMap, parseProtocolLines, type BattleEvent } from './battle-events';
 import { teamIndex } from './battle-state';
+import { type Log, LogBuilder } from './battle-log';
 declare const __version: any;
 
 export type ChannelID = 0 | 1 | 2 | 3 | 4;
@@ -156,6 +157,9 @@ export class Battle {
 	 * written, so the line can become a BattleEvent later (see `getEvents`).
 	 */
 	readonly logIdents: (IdentMap | null)[];
+	/** The stateful log: one Log per decision point (see sim/battle-log.ts) */
+	readonly logBuilder: LogBuilder;
+	sentStateLogPos: number;
 	readonly inputLog: string[];
 	readonly messageLog: string[];
 	sentLogPos: number;
@@ -208,6 +212,8 @@ export class Battle {
 	constructor(options: BattleOptions) {
 		this.log = [];
 		this.logIdents = [];
+		this.logBuilder = new LogBuilder(this);
+		this.sentStateLogPos = 0;
 		this.add('t:', Math.floor(Date.now() / 1000));
 
 		const format = options.format || Dex.formats.get(options.formatid, true);
@@ -1443,6 +1449,12 @@ export class Battle {
 		if (this.sides.every(side => side.isChoiceDone())) {
 			throw new Error(`Choices are done immediately after a request`);
 		}
+		this.logBuilder.close();
+	}
+
+	/** Every Log so far, one per decision point */
+	get stateLogs(): readonly Log[] {
+		return this.logBuilder.logs;
 	}
 
 	clearRequest() {
@@ -1577,6 +1589,7 @@ export class Battle {
 		for (const s of this.sides) {
 			if (s) s.activeRequest = null;
 		}
+		this.logBuilder.close();
 		return true;
 	}
 
@@ -1954,6 +1967,7 @@ export class Battle {
 
 		const format = this.format;
 		this.started = true;
+		this.logBuilder.begin();
 		if (this.gameType === 'multi') {
 			this.sides[1].foe = this.sides[2]!;
 			this.sides[0].foe = this.sides[3]!;
@@ -3398,6 +3412,10 @@ export class Battle {
 	sendUpdates() {
 		if (this.sentLogPos >= this.log.length) return;
 		this.send('update', this.log.slice(this.sentLogPos));
+		for (const log of this.stateLogs.slice(this.sentStateLogPos)) {
+			this.send('log', JSON.stringify(log));
+		}
+		this.sentStateLogPos = this.stateLogs.length;
 		if (!this.sentRequests) {
 			for (const side of this.sides) side.emitRequest();
 			this.sentRequests = true;

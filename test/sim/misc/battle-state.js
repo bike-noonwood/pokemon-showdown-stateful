@@ -37,7 +37,7 @@ function checkSnapshot(battle) {
 			assert.equal(p.hp, pokemon.hp);
 			assert.equal(p.maxhp, pokemon.maxhp);
 			assert.equal(p.fainted, pokemon.fainted);
-			assert.equal(p.status, pokemon.status);
+			assert.equal(p.status, pokemon.fainted ? 'fnt' : pokemon.status);
 			if (pokemon.status === 'slp') assert.equal(p.statusState.time, pokemon.statusState.time);
 			if (pokemon.status === 'tox') assert.equal(p.statusState.stage, pokemon.statusState.stage);
 			assert.equal(p.item, pokemon.item);
