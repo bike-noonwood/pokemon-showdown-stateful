@@ -17,6 +17,7 @@ export { PRNG } from './prng';
 export { Side } from './side';
 export * as BattleState from './battle-state';
 export * as BattleEvents from './battle-events';
+export type { Log } from './battle-log';
 
 // dex API
 

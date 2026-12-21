@@ -39,7 +39,7 @@ type Referable = Battle | Field | Side | Pokemon | Condition | Ability | Item | 
 const BATTLE = new Set([
 	'dex', 'gen', 'ruleTable', 'id', 'log', 'inherit', 'format', 'teamGenerator',
 	'HIT_SUBSTITUTE', 'NOT_FAIL', 'FAIL', 'SILENT_FAIL', 'field', 'sides', 'prng', 'hints',
-	'deserialized', 'queue', 'actions',
+	'deserialized', 'queue', 'actions', 'logIdents', 'logBuilder',
 ]);
 const FIELD = new Set(['id', 'battle']);
 const SIDE = new Set(['battle', 'team', 'pokemon', 'choice', 'activeRequest']);
@@ -70,6 +70,9 @@ export const State = new class {
 		// We treat log specially because we only set it back on Battle after everything
 		// else has been deserialized to avoid anything accidentally `add`-ing to it.
 		state.log = battle.log;
+		state.logIdents = battle.logIdents;
+		const { logs, startState, startLine, startTurn } = battle.logBuilder;
+		state.logBuilder = { logs, startState, startLine, startTurn };
 		state.queue = this.serializeWithRefs(battle.queue.list, battle);
 		state.formatid = battle.format.id;
 		return state;
@@ -151,6 +154,8 @@ export const State = new class {
 		battle.queue.list = queue;
 		(battle as any).hints = new Set(state.hints);
 		(battle as any).log = state.log;
+		(battle as any).logIdents = state.logIdents;
+		Object.assign(battle.logBuilder, state.logBuilder);
 		return battle;
 	}
 

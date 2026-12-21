@@ -406,6 +406,10 @@ export function getPlayerStreams(stream: BattleStream) {
 		spectator: new Streams.ObjectReadStream<string>({
 			read() {},
 		}),
+		/** The stateful log: one JSON-encoded Log per decision point (sim/battle-log.ts) */
+		logs: new Streams.ObjectReadStream<string>({
+			read() {},
+		}),
 		p1: new Streams.ObjectReadWriteStream({
 			write(data: string) {
 				void stream.write(data.replace(/(^|\n)/g, `$1>p1 `));
@@ -443,6 +447,9 @@ export function getPlayerStreams(stream: BattleStream) {
 			case 'sideupdate':
 				const [side, sideData] = Utils.splitFirst(data, `\n`);
 				streams[side as SideID].push(sideData);
+				break;
+			case 'log':
+				streams.logs.push(data);
 				break;
 			case 'end':
 				// ignore

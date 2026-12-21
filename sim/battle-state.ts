@@ -76,7 +76,7 @@ export interface PokemonState {
 	fainted: boolean;
 	/** Slot index on the field while active, otherwise null */
 	slot: number | null;
-	/** '' when healthy */
+	/** '' when healthy, 'fnt' when fainted */
 	status: ID;
 	/** The status's counters, e.g. `time` left asleep, Toxic `stage` */
 	statusState: ConditionState | null;
@@ -200,8 +200,10 @@ export function snapshotPokemon(pokemon: Pokemon): PokemonState {
 		maxhp: pokemon.maxhp,
 		fainted: pokemon.fainted,
 		slot: pokemon.isActive ? pokemon.position : null,
-		status: pokemon.status,
-		statusState: pokemon.status ? snapshotCondition(pokemon.status, pokemon.statusState) : null,
+		// Showdown clears a fainted Pokemon's 'fnt' status when it leaves the field;
+		// a snapshot keeps showing it as fainted, as the protocol does ("0 fnt")
+		status: pokemon.fainted ? 'fnt' as ID : pokemon.status,
+		statusState: pokemon.status && !pokemon.fainted ? snapshotCondition(pokemon.status, pokemon.statusState) : null,
 		stats: { ...pokemon.storedStats },
 		boosts: { ...pokemon.boosts },
 		types: [...pokemon.getTypes()],
