@@ -5,6 +5,7 @@
  * at least a little of it here and there, but these are the rules we use
  * unless there's a good reason otherwise.
  */
+/// <reference types="node" />
 import { defineConfig, type OxlintConfig } from 'oxlint';
 import stylistic from '@stylistic/eslint-plugin';
 import eslint from 'eslint/use-at-your-own-risk';
