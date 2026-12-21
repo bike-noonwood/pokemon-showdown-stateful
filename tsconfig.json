@@ -2,9 +2,6 @@
     "compilerOptions": {
         "lib": ["ESNext"],
         "noEmit": true,
-        "jsx": "react",
-        "jsxFactory": "Chat.h",
-        "jsxFragmentFactory": "Chat.Fragment",
         "target": "es2020",
         "skipLibCheck": true,
         "module": "CommonJS",
@@ -22,8 +19,7 @@
     },
     "exclude": [
         "/Applications/Visual Studio Code.app/Contents/Resources/app/extensions/node_modules/typescript/lib/lib.dom.d.ts",
-        "./dist/**/*",
-        "./server/chat-plugins/private/*/*.d.ts"
+        "./dist/**/*"
     ],
     "include": [
         "./config/*.ts",
@@ -31,13 +27,7 @@
         "./data/text/**/*",
         "./data/random-battles/**/*",
         "./data/mods/*/*",
-        "./dev-tools/*.ts",
         "./lib/*.ts",
-        "./server/**/*.ts",
-        "./server/**/*.tsx",
         "./sim/**/*",
-        "./tools/set-import/*.ts",
-        "./tools/modlog/*.ts",
-        "./translations/**/*.ts",
     ]
 }
