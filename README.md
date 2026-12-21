@@ -3,6 +3,8 @@ Pokémon Showdown Stateful
 
 A fork of [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) that keeps only the battle simulator. The server, chat, ladders and everything else a website needs have been removed. The goal is a stateful battle API: at every point a player must choose, the simulator will emit a `Log` with the complete battle state before and after, plus the ordered visual events in between, so a game can hand all battle state tracking to it.
 
+See [sim/STATEFUL-LOG.md](./sim/STATEFUL-LOG.md) for the Log, BattleState and BattleEvent formats, and `sim/examples/stateful-random-battle.ts` for a complete example.
+
 Upstream's README follows; anything it says about running a server no longer applies.
 
 Pokémon Showdown
