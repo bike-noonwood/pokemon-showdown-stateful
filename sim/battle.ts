@@ -24,6 +24,8 @@ import { State } from './state';
 import { BattleQueue, type Action } from './battle-queue';
 import { BattleActions } from './battle-actions';
 import { Utils } from '../lib/utils';
+import { type IdentMap, parseProtocolLines, type BattleEvent } from './battle-events';
+import { teamIndex } from './battle-state';
 declare const __version: any;
 
 export type ChannelID = 0 | 1 | 2 | 3 | 4;
@@ -149,6 +151,11 @@ export class Battle {
 	}[];
 
 	readonly log: string[];
+	/**
+	 * For each line of `log`, which Pokemon each ident in it meant when it was
+	 * written, so the line can become a BattleEvent later (see `getEvents`).
+	 */
+	readonly logIdents: (IdentMap | null)[];
 	readonly inputLog: string[];
 	readonly messageLog: string[];
 	sentLogPos: number;
@@ -200,6 +207,7 @@ export class Battle {
 	toID = toID;
 	constructor(options: BattleOptions) {
 		this.log = [];
+		this.logIdents = [];
 		this.add('t:', Math.floor(Date.now() / 1000));
 
 		const format = options.format || Dex.formats.get(options.formatid, true);
@@ -3156,18 +3164,18 @@ export class Battle {
 	}
 
 	addSplit(side: SideID, secret: Part[], shared?: Part[]) {
-		this.log.push(`|split|${side}`);
+		this.pushLog(`|split|${side}`);
 		this.add(...secret);
 		if (shared) {
 			this.add(...shared);
 		} else {
-			this.log.push('');
+			this.pushLog('');
 		}
 	}
 
 	add(...parts: (Part | (() => { side: SideID, secret: string, shared: string }))[]) {
 		if (!parts.some(part => typeof part === 'function')) {
-			this.log.push(`|${parts.join('|')}`);
+			this.pushLog(`|${parts.join('|')}`, parts);
 			return;
 		}
 
@@ -3192,7 +3200,46 @@ export class Battle {
 	addMove(...args: (string | number | Function | AnyObject)[]) {
 		this.lastMoveLine = this.log.length;
 		// oxlint-disable-next-line typescript/no-base-to-string
-		this.log.push(`|${args.join('|')}`);
+		this.pushLog(`|${args.join('|')}`, args);
+	}
+
+	/** Appends a line to the log, noting which Pokemon its idents mean */
+	pushLog(line: string, parts: readonly unknown[] = []) {
+		this.logIdents[this.log.length] = this.resolveIdents(line, parts);
+		this.log.push(line);
+	}
+
+	/**
+	 * Finds the Pokemon meant by each ident ("p2a: Shiftry") in a log line, as
+	 * the battle stands now. Pokemon passed as parts are known exactly; other
+	 * idents (from string arguments such as `[of] p1a: Mew`) are looked up by
+	 * active slot, then by name.
+	 */
+	resolveIdents(line: string, parts: readonly unknown[]): IdentMap | null {
+		let idents: IdentMap | null = null;
+		for (const part of parts) {
+			if (part instanceof Pokemon) (idents ??= {})[String(part)] = { side: part.side.id, index: teamIndex(part) };
+		}
+		for (let segment of line.split('|')) {
+			const tag = /^\[[a-zA-Z]+\] (.*)$/.exec(segment);
+			if (tag) segment = tag[1];
+			const match = /^(p[1-4])([a-z])?: (.+)$/.exec(segment);
+			if (!match || idents?.[segment]) continue;
+			const side = this.sides.find(s => s.id === match[1]);
+			if (!side) continue;
+			let pokemon = match[2] ? side.active[match[2].charCodeAt(0) - 97] : null;
+			if (!pokemon || String(pokemon) !== segment) {
+				pokemon = side.pokemon.find(p => String(p) === segment) ||
+					side.pokemon.find(p => p.fullname === `${side.id}: ${match[3]}`) || null;
+			}
+			if (pokemon) (idents ??= {})[segment] = { side: side.id, index: teamIndex(pokemon) };
+		}
+		return idents;
+	}
+
+	/** Typed events for log lines `start` (inclusive) to `end` (exclusive) */
+	getEvents(start = 0, end = this.log.length): BattleEvent[] {
+		return parseProtocolLines(this.log.slice(start, end), this.logIdents.slice(start, end));
 	}
 
 	attrLastMove(...args: (string | number | Function | AnyObject)[]) {
@@ -3200,6 +3247,7 @@ export class Battle {
 		if (this.log[this.lastMoveLine].startsWith('|-anim|')) {
 			if (args.includes('[still]')) {
 				this.log.splice(this.lastMoveLine, 1);
+				this.logIdents.splice(this.lastMoveLine, 1);
 				this.lastMoveLine = -1;
 				return;
 			}
@@ -3211,6 +3259,10 @@ export class Battle {
 		}
 		// oxlint-disable-next-line typescript/no-base-to-string
 		this.log[this.lastMoveLine] += `|${args.join('|')}`;
+		this.logIdents[this.lastMoveLine] = {
+			...this.logIdents[this.lastMoveLine],
+			...this.resolveIdents(this.log[this.lastMoveLine], args),
+		};
 	}
 
 	retargetLastMove(newTarget: Pokemon) {
@@ -3218,6 +3270,10 @@ export class Battle {
 		const parts = this.log[this.lastMoveLine].split('|');
 		parts[4] = newTarget.toString();
 		this.log[this.lastMoveLine] = parts.join('|');
+		this.logIdents[this.lastMoveLine] = {
+			...this.logIdents[this.lastMoveLine],
+			[parts[4]]: { side: newTarget.side.id, index: teamIndex(newTarget) },
+		};
 	}
 
 	debug(...activity: Part[]) {
