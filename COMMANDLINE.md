@@ -19,18 +19,6 @@ Supported commands
 
 Note: Commands that ask for a team want the team in [packed team format](./sim/TEAMS.md#packed-format) or JSON format. Teambuilder export format is not supported.
 
-`./pokemon-showdown start [--skip-build] [PORT]`
-
-- Starts a PS server on the specified port
-  (Defaults to the port setting in config/config.js)
-  (The port setting in config/config.js defaults to 8000)
-
-  Using Pokémon Showdown as a server is documented at:
-  [server/README.md](./server/README.md)
-
-  (You do not need to use `./build` when using PS as a server; it will
-  be run automatically for you unless you use `--skip-build`.)
-
 `./pokemon-showdown generate-team [FORMAT-ID [RANDOM-SEED]]`
 
 - Generates a random team, and writes it to stdout in packed team format

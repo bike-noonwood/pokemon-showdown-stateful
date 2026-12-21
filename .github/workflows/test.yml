@@ -49,10 +49,7 @@ jobs:
           ./config/*.ts
           ./data/**/*.ts
           ./lib/*.ts
-          ./server/**/*.ts
-          ./server/**/*.tsx
           ./sim/**/*.ts
-          ./tools/set-import/*.ts
         files_ignore: |
           ./logs/
           ./node_modules/

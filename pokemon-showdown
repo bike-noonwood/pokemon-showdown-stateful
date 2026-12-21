@@ -44,12 +44,6 @@ function ensureBuilt() {
 }
 
 function showHelp() {
-	console.log('pokemon-showdown start [--skip-build] [PORT]');
-	console.log('');
-	console.log('  Starts a PS server on the specified port');
-	console.log('  (Defaults to the port setting in config/config.js)');
-	console.log('  (The port setting in config/config.js defaults to 8000)');
-	console.log('');
 	console.log('pokemon-showdown generate-team [FORMAT-ID] [RANDOM-SEED]');
 	console.log('');
 	console.log('  Generates a random team, and writes it to stdout in packed team format');
@@ -131,14 +125,9 @@ if (cli.values['help']) {
 	process.exit(0);
 }
 
-if (!cli.positionals.length || /^[0-9]+$/.test(cli.positionals[0])) {
-	// Start the server.
-	//
-	// The port the server should host on can be passed as an argument, e.g. to
-	// host on port 9000:
-	// $ ./pokemon-showdown 9000
-	build();
-	require('module')._load('./dist/server/index.js', module, true);
+if (!cli.positionals.length) {
+	showHelp();
+	process.exit(0);
 } else {
 	switch (cli.positionals[0]) {
 	case 'help':
