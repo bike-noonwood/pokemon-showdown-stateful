@@ -85,6 +85,8 @@ export const ARG_NAMES: { [type: string]: readonly string[] } = {
 	'teampreview': ['number'],
 	'start': [],
 	// battle progress
+	/** stateful fork: the end-of-turn (residual) phase begins; `upkeep` ends it */
+	'residual': [],
 	'upkeep': [],
 	'turn': ['number'],
 	'win': ['user'],

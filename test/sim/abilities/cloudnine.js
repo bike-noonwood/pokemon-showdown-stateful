@@ -109,10 +109,10 @@ describe('Cloud Nine', () => {
 		assert.equal(battle.log[battle.lastMoveLine + 1], '|-weather|SunnyDay');
 		for (let i = 0; i < 3; i++) {
 			battle.makeChoices('move calmmind', 'move sunnyday');
-			assert.equal(battle.log[battle.lastMoveLine + 4], '|-weather|SunnyDay|[upkeep]', 'here' + i);
+			assert.equal(battle.log[battle.lastMoveLine + 5], '|-weather|SunnyDay|[upkeep]', 'here' + i);
 		}
 		battle.makeChoices('move calmmind', 'move sunnyday');
-		assert.equal(battle.log[battle.lastMoveLine + 4], '|-weather|none');
+		assert.equal(battle.log[battle.lastMoveLine + 5], '|-weather|none');
 	});
 
 	it(`should allow Hydration to trigger if the user fainted before Hydration could trigger`, () => {

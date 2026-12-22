@@ -69,6 +69,13 @@ export interface PokemonSwitchRequestData {
 	 */
 	ident: string;
 	/**
+	 * Stateful fork: this Pokemon's position in the team as submitted
+	 * (`PokemonState.index`, `EventPokemon.index`). `side.pokemon` in a
+	 * request is in current order, which changes on switches; `switch N`
+	 * and `team` choices use that current order.
+	 */
+	teamIndex: number;
+	/**
 	 * Details string.
 	 * @see {Pokemon#details}
 	 */

@@ -114,6 +114,16 @@ export interface PokemonSet {
 	 * Tera Type
 	 */
 	teraType?: string;
+	/**
+	 * PP Ups applied to each move, by move slot (0-3). Defaults to 3,
+	 * Showdown's usual assumption. Moves that can't be boosted always get 0.
+	 */
+	ppUps?: number[];
+	/**
+	 * Current PP of each move at the start of the battle, by move slot.
+	 * Defaults to the move's max PP; values are clamped to [0, max PP].
+	 */
+	pp?: number[];
 }
 
 export const Teams = new class Teams {
@@ -200,12 +210,18 @@ export const Teams = new class Teams {
 			}
 
 			if (set.pokeball || set.hpType || set.gigantamax ||
-				(set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10) || set.teraType) {
+				(set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10) || set.teraType ||
+				set.ppUps?.length || set.pp?.length) {
 				buf += `,${set.hpType || ''}`;
 				buf += `,${this.packName(set.pokeball || '')}`;
 				buf += `,${set.gigantamax ? 'G' : ''}`;
 				buf += `,${set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10 ? set.dynamaxLevel : ''}`;
 				buf += `,${set.teraType || ''}`;
+			}
+			// stateful fork: per-move PP Ups and current PP, `/`-separated by move slot
+			if (set.ppUps?.length || set.pp?.length) {
+				buf += `,${(set.ppUps || []).join('/')}`;
+				buf += `,${(set.pp || []).join('/')}`;
 			}
 		}
 
@@ -326,9 +342,9 @@ export const Teams = new class Teams {
 			j = buf.indexOf(']', i);
 			let misc;
 			if (j < 0) {
-				if (i < buf.length) misc = buf.substring(i).split(',', 6);
+				if (i < buf.length) misc = buf.substring(i).split(',', 8);
 			} else {
-				if (i !== j) misc = buf.substring(i, j).split(',', 6);
+				if (i !== j) misc = buf.substring(i, j).split(',', 8);
 			}
 			if (misc) {
 				set.happiness = (misc[0] ? Number(misc[0]) : 255);
@@ -337,6 +353,8 @@ export const Teams = new class Teams {
 				set.gigantamax = !!misc[3];
 				set.dynamaxLevel = (misc[4] ? Number(misc[4]) : 10);
 				set.teraType = misc[5];
+				if (misc[6]) set.ppUps = misc[6].split('/').map(Number);
+				if (misc[7]) set.pp = misc[7].split('/').map(Number);
 			}
 			if (j < 0) break;
 			i = j + 1;

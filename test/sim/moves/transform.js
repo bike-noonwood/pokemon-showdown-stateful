@@ -432,7 +432,7 @@ describe('Transform', () => {
 			battle.makeChoices('move fight', 'move fireblast');
 			// Mew uses Transform while the opponent expects it to use Ice Beam
 			assert.log(battle, 'Desync Clause Mod activated');
-			assert(battle.log.slice(-5).some(line => line.includes('|move|p1a: Mew|Transform|p2a: Poliwag')));
+			assert(battle.log.slice(-6).some(line => line.includes('|move|p1a: Mew|Transform|p2a: Poliwag')));
 		});
 	});
 });
