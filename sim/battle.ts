@@ -2889,6 +2889,8 @@ export class Battle {
 			break;
 		case 'residual':
 			this.add('');
+			// stateful fork: marks where the end-of-turn (residual) phase begins
+			this.add('residual');
 			this.clearActiveMove(true);
 			this.updateSpeed();
 			residualPokemon = this.getAllActive().map(pokemon => [pokemon, pokemon.hp] as const);

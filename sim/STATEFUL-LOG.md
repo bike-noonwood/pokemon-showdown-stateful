@@ -55,6 +55,15 @@ BattleEvent
 
 A Pokémon in an event has the same `index` as in a `BattleState`. It also keeps the name the protocol showed, which under Illusion is the disguise. HP is exact, even in formats that show percentages. `formatProtocolLine(event)` writes an event back as the identical protocol line.
 
+Additions to Showdown's inputs and protocol
+-------------------------------------------
+
+These are small extensions a game needs that Showdown doesn't have.
+
+- **Move PP in teams.** A set may give `ppUps` (0-3 per move slot, default 3) and `pp` (current PP per move slot at the start of the battle, default full, clamped to the max). In the packed format they are two more fields after Tera Type, with values separated by `/`, such as `|,,,,,,0/3/3/3,5/16/24/8`. JSON teams can just set the arrays.
+- **Team positions in requests.** Each entry of a request's `side.pokemon` has `teamIndex`, the same `index` as in a `BattleState`. The list itself is still in Showdown's current order, which is the order `switch N` and `team` choices use, so N is the entry's place in that list plus one.
+- **End-of-turn marker.** A `residual` event (protocol line `|residual|`) marks where the end-of-turn phase begins: weather, Leftovers, Future Sight and the like follow it, and `upkeep` ends it. In Gen 1-2, poison, burn and Leech Seed damage happen right after the Pokémon's own move instead, so they come before `residual`.
+
 Guarantees
 ----------
 

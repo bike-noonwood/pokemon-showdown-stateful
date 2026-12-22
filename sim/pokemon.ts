@@ -7,6 +7,7 @@
 
 import { State } from './state';
 import { toID } from './dex';
+import { teamIndex } from './battle-state';
 import type { DynamaxOptions, MoveRequestData, PokemonMoveRequestData, PokemonSwitchRequestData } from './side';
 
 /** A Pokemon's move slot. */
@@ -372,19 +373,23 @@ export class Pokemon {
 		if (!this.set.moves?.length) {
 			throw new Error(`Set ${this.name} has no moves`);
 		}
-		for (const moveid of this.set.moves) {
+		for (const [i, moveid] of this.set.moves.entries()) {
 			let move = this.battle.dex.moves.get(moveid);
 			if (!move.id) continue;
 			if (move.id === 'hiddenpower' && move.type !== 'Normal') {
 				if (!set.hpType) set.hpType = move.type;
 				move = this.battle.dex.moves.get('hiddenpower');
 			}
-			const ppUps = move.noPPBoosts || move.id === 'trumpcard' ? 0 : 3;
+			const setPPUps = set.ppUps?.[i];
+			const ppUps = move.noPPBoosts || move.id === 'trumpcard' ? 0 :
+				typeof setPPUps === 'number' && setPPUps >= 0 ? Math.min(Math.floor(setPPUps), 3) : 3;
 			const basePP = this.battle.calculatePP(move, ppUps);
+			const setPP = set.pp?.[i];
+			const pp = typeof setPP === 'number' && setPP >= 0 ? Math.min(Math.floor(setPP), basePP) : basePP;
 			this.baseMoveSlots.push({
 				move: move.name,
 				id: move.id,
-				pp: basePP,
+				pp,
 				maxpp: basePP,
 				target: move.target,
 				disabled: false,
@@ -1174,6 +1179,7 @@ export class Pokemon {
 	getSwitchRequestData(forAlly?: boolean): PokemonSwitchRequestData {
 		const entry: PokemonSwitchRequestData = {
 			ident: this.fullname,
+			teamIndex: teamIndex(this),
 			details: this.details,
 			condition: this.getHealth().secret,
 			active: this.position < this.side.active.length,
